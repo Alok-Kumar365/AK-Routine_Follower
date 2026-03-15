@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a14" id="meta-theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AK Routines">
+<meta name="application-name" content="AK Routine Follower">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="AK Routine Follower — your daily habit tracker with SQLite database">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Favicon & Apple Icons -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152x152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192x192.png">
+
+<!-- Splash screens for iOS -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>AK Routine Follower</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body class="theme-midnight">
+
+<!-- INSTALL BANNER -->
+<div id="install-banner" class="install-banner hidden">
+  <div class="install-banner-inner">
+    <img src="logo.png" class="install-app-icon" alt="AK Logo" style="width:40px;height:40px;border-radius:10px;object-fit:cover;">
+    <div class="install-text">
+      <strong>Install AK Routine Follower</strong>
+      <span>Tap Install for full-screen app experience!</span>
+    </div>
+    <button class="install-btn-cta" onclick="installApp()">Install</button>
+    <button class="install-close" onclick="dismissInstall()">✕</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="screen-loading" class="screen active">
+  <div class="loading-content">
+    <img src="logo.png" class="logo-img-lg pulse" alt="AK Logo">
+    <div class="loading-title">AK Routine Follower</div>
+    <div class="loading-sub">Loading  database…</div>
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen">
+  <div class="login-bg">
+    <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  </div>
+  <div class="login-card">
+    <div class="app-logo">
+      <img src="logo.png" class="logo-img-sm" alt="AK Logo">
+      <div class="logo-text">
+        <span class="logo-main">AK Routine</span>
+        <span class="logo-sub">Follower</span>
+      </div>
+    </div>
+    <p class="login-tagline">Your habits. Your rhythm. Your life.</p>
+    <div class="db-badge"></div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" inputmode="email">
+    </div>
+    <div class="form-group">
+      <label>Display Name <span class="optional">(new users only)</span></label>
+      <input type="text" id="login-name" placeholder="e.g. Alok" autocomplete="name">
+    </div>
+    <button class="btn-primary" id="login-btn" onclick="handleLogin()">
+      <span>Enter App</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <div id="login-status" class="login-status"></div>
+    <p class="login-note">Data saved locally  ✨</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="screen-app" class="screen">
+  <div class="app-shell">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <img src="logo.png" class="header-logo" alt="AK">
+        <div class="header-titles">
+          <div class="app-brand">AK Routine</div>
+          <div class="header-date" id="header-date"></div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="streak-badge">🔥 <span id="streak-count">0</span></div>
+        <button class="icon-btn" onclick="openThemePicker()" title="Change Theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20C7 22 2 17 2 12a10 10 0 0 1 10-10z"/></svg>
+        </button>
+        <div class="avatar-wrap" onclick="openProfile()">
+          <div class="avatar" id="user-avatar">😊</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE CONTENT -->
+    <div class="content-area">
+
+      <!-- TODAY -->
+      <div id="tab-today" class="tab-content active">
+        <div class="today-header">
+          <div>
+            <div class="greeting" id="greeting-text">Good morning!</div>
+            <div class="today-day" id="today-day-label"></div>
+          </div>
+          <div class="today-progress-ring">
+            <svg viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+              <circle id="progress-ring-circle" cx="28" cy="28" r="24" fill="none" stroke="var(--accent)" stroke-width="4"
+                stroke-dasharray="150.8" stroke-dashoffset="150.8" stroke-linecap="round" transform="rotate(-90 28 28)"/>
+            </svg>
+            <span id="progress-pct">0%</span>
+          </div>
+        </div>
+        <div class="week-strip" id="week-strip"></div>
+        <div id="today-routines-list" class="routines-list"></div>
+      </div>
+
+      <!-- ROUTINES -->
+      <div id="tab-routine" class="tab-content">
+        <div class="section-title">My Routines
+          <button class="btn-add" onclick="openAddRoutine()">+ Add New</button>
+        </div>
+        <div id="routine-list" class="routines-list"></div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div id="tab-progress" class="tab-content">
+        <div class="section-title">Weekly Progress</div>
+        <div class="week-selector">
+          <button onclick="changeWeek(-1)">‹</button>
+          <span id="week-label">This Week</span>
+          <button onclick="changeWeek(1)">›</button>
+        </div>
+        <div id="progress-charts" class="progress-charts"></div>
+      </div>
+
+    </div>
+
+    <!-- TAB BAR -->
+    <nav class="tab-bar">
+      <button class="tab active" onclick="switchTab('today')" data-tab="today">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        <span>Today</span>
+      </button>
+      <button class="tab" onclick="switchTab('routine')" data-tab="routine">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Routines</span>
+      </button>
+      <button class="tab" onclick="switchTab('progress')" data-tab="progress">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Progress</span>
+      </button>
+    </nav>
+
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- THEME PICKER -->
+<div id="modal-theme" class="modal-overlay" onclick="closeModalOutside(event,'modal-theme')">
+  <div class="modal-card">
+    <div class="modal-header">Choose Theme <button class="modal-close" onclick="closeModal('modal-theme')">✕</button></div>
+    <div class="theme-grid" id="theme-grid"></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="modal-profile" class="modal-overlay" onclick="closeModalOutside(event,'modal-profile')">
+  <div class="modal-card">
+    <div class="modal-header">My Profile <button class="modal-close" onclick="closeModal('modal-profile')">✕</button></div>
+    <div class="profile-avatar-section">
+      <div class="avatar-lg" id="profile-avatar-lg">😊</div>
+      <button class="btn-avatar-change" onclick="openAvatarPicker()">🎨 Change Avatar</button>
+    </div>
+    <div class="profile-edit-row">
+      <div class="form-group" style="flex:1;margin-bottom:0">
+        <label>Your Name</label>
+        <input type="text" id="profile-name-input" placeholder="Enter your name">
+      </div>
+      <button class="btn-save-name" onclick="saveProfileName()">Save</button>
+    </div>
+    <div class="profile-meta">
+      <div class="profile-email" id="profile-email-display"></div>
+      <div class="profile-joined" id="profile-joined"></div>
+    </div>
+    <div class="notif-row">
+      <div class="notif-label">
+        <span class="notif-icon">🔔</span>
+        <div><div class="notif-title">Daily Reminders</div><div class="notif-sub">Get notified for your routines</div></div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="notif-toggle" onchange="toggleNotifications(this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="profile-stats">
+      <div class="stat-box"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Routines</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-streak">0</div><div class="stat-lbl">🔥 Streak</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-done">0</div><div class="stat-lbl">Done</div></div>
+    </div>
+    <div class="db-info-box">
+      <div class="db-info-title">🗄️ Database Info</div>
+      <div class="db-info-row"><span>Engine</span><strong>SQLite (sql.js WASM)</strong></div>
+      <div class="db-info-row"><span>Storage</span><strong>localStorage</strong></div>
+      <div class="db-info-row"><span>DB Size</span><strong id="db-size">—</strong></div>
+      <div class="db-info-row"><span>Tables</span><strong>users · routines · completions</strong></div>
+    </div>
+    <!-- Install App Button inside profile -->
+    <button class="btn-install-profile" onclick="triggerInstall()" id="install-profile-btn">
+      📲 Install App on this Device
+    </button>
+    <button class="btn-logout" onclick="logout()" style="margin-top:10px">Sign Out</button>
+  </div>
+</div>
+
+<!-- AVATAR PICKER -->
+<div id="modal-avatar" class="modal-overlay" onclick="closeModalOutside(event,'modal-avatar')">
+  <div class="modal-card">
+    <div class="modal-header">Choose Avatar <button class="modal-close" onclick="closeModal('modal-avatar')">✕</button></div>
+    <div class="avatar-grid" id="avatar-grid"></div>
+  </div>
+</div>
+
+<!-- ADD ROUTINE -->
+<div id="modal-add-routine" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-routine')">
+  <div class="modal-card">
+    <div class="modal-header">New Routine <button class="modal-close" onclick="closeModal('modal-add-routine')">✕</button></div>
+    <div class="form-group">
+      <label>Routine Name</label>
+      <input type="text" id="routine-name-input" placeholder="e.g. Morning Walk">
+    </div>
+    <div class="form-group">
+      <label>Time (optional)</label>
+      <input type="time" id="routine-time-input">
+    </div>
+    <div class="form-group">
+      <label>Icon</label>
+      <div class="icon-grid" id="icon-grid"></div>
+    </div>
+    <div class="form-group">
+      <label>Color</label>
+      <div class="color-grid" id="color-grid"></div>
+    </div>
+    <div class="form-group">
+      <label>Repeat on Days</label>
+      <div class="days-picker" id="days-picker"></div>
+    </div>
+    <div class="form-group">
+      <div class="notif-row" style="background:none;padding:0;margin-bottom:0">
+        <div class="notif-label">
+          <span class="notif-icon">🔔</span>
+          <div><div class="notif-title">Enable Reminder</div><div class="notif-sub">Notify at scheduled time</div></div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="routine-notif-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <button class="btn-primary" id="save-routine-btn" onclick="saveRoutine()" style="margin-top:16px">Save Routine</button>
+  </div>
+</div>
+
+<!-- DELETE -->
+<div id="modal-delete" class="modal-overlay" onclick="closeModalOutside(event,'modal-delete')">
+  <div class="modal-card modal-sm">
+    <div class="modal-header">Delete Routine <button class="modal-close" onclick="closeModal('modal-delete')">✕</button></div>
+    <p class="delete-msg">Delete <strong id="delete-routine-name"></strong>? This cannot be undone.</p>
+    <div class="delete-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-delete')">Cancel</button>
+      <button class="btn-delete-confirm" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
